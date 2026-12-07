@@ -1,3 +1,4 @@
+// src/api/museum.ts
 
 const BASE =
   "https://openaccess-api.clevelandart.org/api/artworks/";
@@ -5,8 +6,14 @@ const BASE =
 type ApiArtwork = {
   id: number;
   title: string;
-  creators: { description: string }[];
-  images: { web?: { url: string } } | null;
+  creators?: {
+    description: string;
+  }[];
+  images: {
+    web?: {
+      url: string;
+    };
+  } | null;
 };
 
 export type Artwork = {
@@ -16,10 +23,18 @@ export type Artwork = {
   imageUrl: string | null;
 };
 
+type ApiResponse = {
+  info: {
+    total: number;
+  };
+  data: ApiArtwork[];
+};
+
 export async function searchArtworks(
   query: string,
   skip: number,
-  limit: number
+  limit: number,
+  signal?: AbortSignal
 ) {
   const url =
     BASE +
@@ -29,22 +44,19 @@ export async function searchArtworks(
     "&limit=" + limit +
     "&fields=id,title,creators,images";
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
-    throw new Error("Could not load artworks");
+    throw new Error("Failed to fetch artworks");
   }
 
-  const json: {
-    info: { total: number };
-    data: ApiArtwork[];
-  } = await response.json();
+  const json: ApiResponse = await response.json();
 
-  const items: Artwork[] = json.data.map((a) => ({
-    id: a.id,
-    title: a.title,
-    creator: a.creators[0]?.description ?? null,
-    imageUrl: a.images?.web?.url ?? null,
+  const items: Artwork[] = json.data.map((artwork) => ({
+    id: artwork.id,
+    title: artwork.title,
+    creator: artwork.creators?.[0]?.description ?? null,
+    imageUrl: artwork.images?.web?.url ?? null,
   }));
 
   return {

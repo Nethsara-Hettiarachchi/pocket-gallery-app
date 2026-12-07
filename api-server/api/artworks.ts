@@ -1,4 +1,6 @@
+
 // api-server/api/artworks.ts
+
 export default async function handler(req: any, res: any) {
   // Allow requests from our local Expo web app
   const allowedOrigins = [
@@ -28,6 +30,9 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
+    const id = req.query.id;
+
+    // Parameters allowed for both search and detail requests
     const allowedParams = [
       "q",
       "has_image",
@@ -47,12 +52,30 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    const museumUrl =
-      "https://openaccess-api.clevelandart.org/api/artworks/?" +
-      params.toString();
+    let museumUrl: string;
+
+    if (typeof id === "string") {
+      // Validate artwork ID
+      if (!/^\d+(\.\d+)?$/.test(id)) {
+        return res.status(400).json({
+          error: "Invalid artwork ID",
+        });
+      }
+
+      // Request one artwork
+      museumUrl =
+        "https://openaccess-api.clevelandart.org/api/artworks/" +
+        id +
+        "?" +
+        params.toString();
+    } else {
+      // Normal artwork search
+      museumUrl =
+        "https://openaccess-api.clevelandart.org/api/artworks/?" +
+        params.toString();
+    }
 
     const response = await fetch(museumUrl);
-
     const data = await response.json();
 
     return res.status(response.status).json(data);

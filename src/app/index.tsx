@@ -1,11 +1,16 @@
 // src/app/index.tsx
 
+
+import { useState } from "react";
+
 import {
   ActivityIndicator,
   FlatList,
   Image,
+  Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 
@@ -13,63 +18,128 @@ import { theme } from "../constants/theme";
 import { useArtworks } from "../hooks/useArtworks";
 
 export default function HomeScreen() {
-  const { artworks, loading, error } = useArtworks("cat");
+  const [searchText, setSearchText] = useState("cat");
+  const [query, setQuery] = useState("cat");
 
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-        <Text style={styles.text}>Loading artworks...</Text>
-      </View>
-    );
-  }
+  const {
+    artworks,
+    total,
+    loading,
+    loadingMore,
+    error,
+    loadMore,
+    hasMore,
+  } = useArtworks(query);
 
-  if (error) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.text}>{error}</Text>
-      </View>
-    );
+  function handleSearch() {
+    setQuery(searchText.trim());
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Home</Text>
+      <Text style={styles.heading}>Pocket Gallery</Text>
 
-      <FlatList
-        data={artworks}
-        keyExtractor={(item) => item.id.toString()}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            {item.imageUrl ? (
-              <Image
-                source={{ uri: item.imageUrl }}
-                style={styles.image}
-                resizeMode="contain"
-                accessibilityLabel={item.title}
-              />
-            ) : (
-              <View style={styles.imagePlaceholder}>
-                <Text>No image available</Text>
-              </View>
-            )}
+      {/* Search section */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.input}
+          value={searchText}
+          onChangeText={setSearchText}
+          placeholder="Search artworks..."
+          placeholderTextColor={theme.colors.secondaryText}
+          onSubmitEditing={handleSearch}
+          returnKeyType="search"
+          accessibilityLabel="Search artworks"
+        />
 
-            <Text style={styles.title} numberOfLines={2}>
-              {item.title}
-            </Text>
+        <Pressable
+          style={styles.searchButton}
+          onPress={handleSearch}
+          accessibilityRole="button"
+          accessibilityLabel="Search artworks"
+        >
+          <Text style={styles.buttonText}>Search</Text>
+        </Pressable>
+      </View>
 
-            <Text style={styles.artist} numberOfLines={1}>
-              {item.creator ?? "Artist unknown"}
-            </Text>
-          </View>
-        )}
-        ListEmptyComponent={
-          <Text style={styles.text}>No artworks found.</Text>
-        }
-      />
+      {/* Artwork count */}
+      {!loading && !error && (
+        <Text style={styles.count}>
+          Showing {artworks.length} of {total} artworks
+        </Text>
+      )}
+
+      {/* Initial loading */}
+      {loading && (
+        <View style={styles.center}>
+          <ActivityIndicator
+            size="large"
+            color={theme.colors.primary}
+          />
+          <Text style={styles.text}>Loading artworks...</Text>
+        </View>
+      )}
+
+      {/* Error and retry */}
+      {!loading && error && (
+        <View style={styles.center}>
+          <Text style={styles.text}>{error}</Text>
+
+          <Pressable
+            style={styles.searchButton}
+            onPress={handleSearch}
+            accessibilityRole="button"
+            accessibilityLabel="Retry artwork search"
+          >
+            <Text style={styles.buttonText}>Retry</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {/* Artwork gallery */}
+      {!loading && !error && (
+        <FlatList
+          data={artworks}
+          keyExtractor={(item) => item.id.toString()}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => (
+            <View style={styles.card}>
+              {item.imageUrl ? (
+                <Image
+                  source={{ uri: item.imageUrl }}
+                  style={styles.image}
+                  resizeMode="contain"
+                  accessibilityLabel={item.title}
+                />
+              ) : (
+                <View style={styles.imagePlaceholder}>
+                  <Text>No image available</Text>
+                </View>
+              )}
+
+              <Text style={styles.title} numberOfLines={2}>
+                {item.title}
+              </Text>
+
+              <Text style={styles.artist} numberOfLines={1}>
+                {item.creator ?? "Artist unknown"}
+              </Text>
+            </View>
+          )}
+          ListEmptyComponent={
+            <Text style={styles.text}>No artworks found.</Text>
+          }
+          ListFooterComponent={
+            hasMore ? (
+              <Pressable onPress={loadMore} style={styles.loadMoreButton}>
+                <Text>Load more</Text>
+              </Pressable>
+            ) : undefined
+          }
+        />
+      )}
     </View>
   );
 }
@@ -86,6 +156,41 @@ const styles = StyleSheet.create({
     fontWeight: theme.fontWeights.bold,
     color: theme.colors.text,
     marginBottom: theme.spacing.medium,
+  },
+
+  searchContainer: {
+    flexDirection: "row",
+    gap: theme.spacing.small,
+    marginBottom: theme.spacing.medium,
+  },
+
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.medium,
+    padding: theme.spacing.small,
+    color: theme.colors.text,
+    fontSize: theme.fontSizes.normal,
+  },
+
+  searchButton: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.borderRadius.medium,
+    padding: theme.spacing.medium,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  buttonText: {
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+
+  count: {
+    color: theme.colors.secondaryText,
+    fontSize: theme.fontSizes.small,
+    marginBottom: theme.spacing.small,
   },
 
   list: {
@@ -145,5 +250,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: theme.colors.background,
     gap: theme.spacing.medium,
+  },
+
+  loadMoreButton: {
+    borderWidth: 1,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.borderRadius.medium,
+    padding: theme.spacing.medium,
+    alignItems: "center",
+    marginVertical: theme.spacing.medium,
+  },
+
+  loadMoreText: {
+    color: theme.colors.primary,
+    fontSize: theme.fontSizes.normal,
+    fontWeight: "bold",
   },
 });

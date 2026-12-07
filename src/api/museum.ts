@@ -1,8 +1,12 @@
 // src/api/museum.ts
 
-const BASE =
-  "https://openaccess-api.clevelandart.org/api/artworks/";
+import { Platform } from "react-native";
 
+const BASE =
+  Platform.OS === "web"
+    ? "https://pocket-gallery-api.vercel.app/api/artworks"
+    : "https://openaccess-api.clevelandart.org/api/artworks/";
+    
 type ApiArtwork = {
   id: number;
   title: string;

@@ -2,16 +2,19 @@
 
 
 
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
     ActivityIndicator,
     Image,
+    Pressable,
     ScrollView,
     StyleSheet,
     Text,
-    View,
+    View
 } from "react-native";
+import { useSavedArtworks } from "../../hooks/useSavedArtworks";
+
 
 import {
     ArtworkDetails,
@@ -25,6 +28,17 @@ export default function ArtworkDetailsScreen() {
   const [artwork, setArtwork] = useState<ArtworkDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+    const {
+    artworks: savedItems,
+    saveArtwork,
+    removeArtwork,
+    error: saveError,
+    } = useSavedArtworks();
+
+    const isSaved = savedItems.some(
+    (item) => item.id === artwork?.id
+    );
 
   useEffect(() => {
     if (!id) return;
@@ -101,10 +115,19 @@ const details = [
 
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
+  <ScrollView
+    style={styles.container}
+    contentContainerStyle={styles.content}
+  >
+    <Pressable
+      onPress={() => router.back()}
+      style={styles.backButton}
+      accessibilityRole="button"
+      accessibilityLabel="Go back to artwork search"
     >
+      <Text style={styles.backButtonText}>← Back</Text>
+    </Pressable>
+
       {artwork.imageUrl ? (
         <Image
           source={{ uri: artwork.imageUrl }}
@@ -119,6 +142,34 @@ const details = [
       )}
 
       <Text style={styles.title}>{artwork.title}</Text>
+
+      <Pressable
+    style={styles.saveButton}
+    onPress={() => {
+        if (isSaved) {
+        removeArtwork(artwork.id);
+        } else {
+        saveArtwork({
+            id: artwork.id,
+            title: artwork.title,
+            creator: artwork.creator,
+            imageUrl: artwork.imageUrl,
+        });
+        }
+    }}
+    accessibilityRole="button"
+    accessibilityLabel={
+        isSaved ? "Remove from saved artworks" : "Save artwork"
+    }
+    >
+    <Text style={styles.saveButtonText}>
+        {isSaved ? "✓ Saved — Remove" : "+ Save to My Gallery"}
+    </Text>
+    </Pressable>
+
+    {saveError ? (
+    <Text style={styles.errorText}>{saveError}</Text>
+    ) : null}
 
       {artwork.description?.trim() ? (
         <View style={styles.section}>
@@ -203,4 +254,38 @@ const styles = StyleSheet.create({
     padding: theme.spacing.large,
     gap: theme.spacing.medium,
   },
+  backButton: {
+  alignSelf: "flex-start",
+  paddingVertical: theme.spacing.small,
+  paddingHorizontal: theme.spacing.medium,
+  marginBottom: theme.spacing.medium,
+  borderRadius: theme.borderRadius.medium,
+  backgroundColor: theme.colors.cardBackground,
+  borderWidth: 1,
+  borderColor: theme.colors.border,
+},
+
+backButtonText: {
+  fontSize: theme.fontSizes.normal,
+  fontWeight: "bold",
+  color: theme.colors.text,
+},
+saveButton: {
+  marginTop: theme.spacing.medium,
+  padding: theme.spacing.medium,
+  borderRadius: theme.borderRadius.medium,
+  backgroundColor: theme.colors.primary,
+  alignItems: "center",
+},
+
+saveButtonText: {
+  color: "white",
+  fontSize: theme.fontSizes.normal,
+  fontWeight: "bold",
+},
+
+errorText: {
+  color: "red",
+  marginTop: theme.spacing.small,
+},
 });

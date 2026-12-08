@@ -2,7 +2,6 @@
 
 
 import { useState } from "react";
-
 import {
   ActivityIndicator,
   FlatList,
@@ -14,6 +13,7 @@ import {
   View,
 } from "react-native";
 
+import { router } from "expo-router";
 import { theme } from "../constants/theme";
 import { useArtworks } from "../hooks/useArtworks";
 
@@ -105,7 +105,14 @@ export default function HomeScreen() {
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
-            <View style={styles.card}>
+            <Pressable
+              style={styles.card}
+              onPress={() =>
+                router.push(`/artwork/${item.id}`)
+              }
+              accessibilityRole="button"
+              accessibilityLabel={`View details for ${item.title}`}
+            >
               {item.imageUrl ? (
                 <Image
                   source={{ uri: item.imageUrl }}
@@ -126,7 +133,7 @@ export default function HomeScreen() {
               <Text style={styles.artist} numberOfLines={1}>
                 {item.creator ?? "Artist unknown"}
               </Text>
-            </View>
+            </Pressable>
           )}
           ListEmptyComponent={
             <Text style={styles.text}>No artworks found.</Text>

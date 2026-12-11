@@ -23,9 +23,8 @@ export function useSavedArtworks() {
 
     const database = await db;
     console.log("DATABASE READY:", !!database);
-    console.log("TABLE:", savedArtworks);
-    console.log("TABLE COLUMNS:", Object.keys(savedArtworks));
-    console.log("SAVED AT COLUMN:", savedArtworks.savedAt);
+    console.log("SCHEMA TABLE:", savedArtworks);
+    console.log("SAVED AT COLUMN:", savedArtworks?.savedAt);
 
     const result = await database
       .select()
@@ -61,6 +60,7 @@ export function useSavedArtworks() {
         savedAt: new Date().toISOString(),
       })
       .onConflictDoNothing();
+      console.log("ARTWORK SAVED:", artwork.title);
 
     await loadSavedArtworks();
   } catch (err) {

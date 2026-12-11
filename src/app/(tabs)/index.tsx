@@ -1,21 +1,23 @@
+// src/app/(tabs)/index.tsx
+
 // src/app/index.tsx
 
 
 import { useState } from "react";
 import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    ActivityIndicator,
+    FlatList,
+    Image,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 
 import { router } from "expo-router";
-import { theme } from "../constants/theme";
-import { useArtworks } from "../hooks/useArtworks";
+import { theme } from "../../constants/theme";
+import { useArtworks } from "../../hooks/useArtworks";
 
 export default function HomeScreen() {
   const [searchText, setSearchText] = useState("cat");

@@ -10,3 +10,8 @@ export const savedArtworks = sqliteTable("saved_artworks", {
   imageUrl: text("image_url"),
   savedAt: text("saved_at").notNull(),
 });
+
+export const appSettings = sqliteTable("app_settings", {
+  key: text("setting_key").primaryKey(),
+  value: text("setting_value").notNull(),
+});

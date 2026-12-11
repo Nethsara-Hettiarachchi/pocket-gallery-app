@@ -1,13 +1,14 @@
 // src/db/database.ts
+
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { openDatabaseAsync } from "expo-sqlite";
 
-import { savedArtworks } from "./schema";
+import { appSettings, savedArtworks } from "./schema";
 
-// Open the database
 export const db = (async () => {
   const sqlite = await openDatabaseAsync("pocket-gallery.db");
 
+  // Create saved artworks table
   await sqlite.execAsync(`
     CREATE TABLE IF NOT EXISTS saved_artworks (
       id INTEGER PRIMARY KEY,
@@ -18,8 +19,15 @@ export const db = (async () => {
     );
   `);
 
-  // Pass the table directly to Drizzle
+  // Create app settings table
+  await sqlite.execAsync(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      setting_key TEXT PRIMARY KEY,
+      setting_value TEXT NOT NULL
+    );
+  `);
+
   return drizzle(sqlite, {
-    schema: { savedArtworks },
+    schema: { savedArtworks, appSettings },
   });
 })();

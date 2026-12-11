@@ -1,19 +1,31 @@
 // src/app/(tabs)/_layout.tsx
 
+
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
+import { getAppTheme } from "../../constants/theme";
+import { useAppSettings } from "../../hooks/useAppSettings";
+
 export default function TabLayout() {
+  const { settings } = useAppSettings();
+  const activeTheme = getAppTheme(settings.highContrast);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#2563EB",
-        tabBarInactiveTintColor: "#888888",
+        tabBarActiveTintColor: activeTheme.colors.primary,
+        tabBarInactiveTintColor: activeTheme.colors.secondaryText,
         tabBarStyle: {
           height: 65,
           paddingBottom: 8,
           paddingTop: 8,
+          backgroundColor: activeTheme.colors.background,
+          borderTopColor: activeTheme.colors.border,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
         },
       }}
     >
@@ -22,11 +34,7 @@ export default function TabLayout() {
         options={{
           title: "Explore",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="search"
-              color={String(color)}
-              size={size}
-            />
+            <Ionicons name="search" color={String(color)} size={size} />
           ),
         }}
       />
@@ -36,11 +44,7 @@ export default function TabLayout() {
         options={{
           title: "My Gallery",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="bookmark"
-              color={String(color)}
-              size={size}
-            />
+            <Ionicons name="bookmark" color={String(color)} size={size} />
           ),
         }}
       />
@@ -50,14 +54,11 @@ export default function TabLayout() {
         options={{
           title: "Settings",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="settings-outline"
-              color={String(color)}
-              size={size}
-            />
+            <Ionicons name="settings-outline" color={String(color)} size={size} />
           ),
         }}
       />
     </Tabs>
   );
 }
+

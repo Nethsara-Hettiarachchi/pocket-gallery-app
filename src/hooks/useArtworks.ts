@@ -4,14 +4,23 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
-    Artwork,
-    searchArtworks,
+  Artwork,
+  searchArtworks,
 } from "../api/museum";
 
-const PAGE_SIZE = 20;
+import { useAppSettings } from "./useAppSettings";
+
+const NORMAL_PAGE_SIZE = 20;
+const DATA_SAVER_PAGE_SIZE = 8;
 const DEBOUNCE_DELAY = 400;
 
 export function useArtworks(query: string) {
+  const { settings } = useAppSettings();
+
+  const pageSize = settings.dataSaver
+    ? DATA_SAVER_PAGE_SIZE
+    : NORMAL_PAGE_SIZE;
+
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [total, setTotal] = useState(0);
 
@@ -38,6 +47,15 @@ export function useArtworks(query: string) {
 
     return () => clearTimeout(timer);
   }, [query]);
+
+  // Reset pagination when Data Saver changes
+  useEffect(() => {
+    setSearch((current) =>
+      current.skip === 0
+        ? current
+        : { ...current, skip: 0 }
+    );
+  }, [pageSize]);
 
   // Fetch artworks
   useEffect(() => {
@@ -68,7 +86,7 @@ export function useArtworks(query: string) {
         const result = await searchArtworks(
           search.query,
           search.skip,
-          PAGE_SIZE,
+          pageSize,
           controller.signal
         );
 
@@ -97,7 +115,7 @@ export function useArtworks(query: string) {
     loadArtworks();
 
     return () => controller.abort();
-  }, [search]);
+  }, [search, pageSize]);
 
   // Load next page
   const loadMore = useCallback(() => {
@@ -112,7 +130,7 @@ export function useArtworks(query: string) {
 
     setSearch((current) => ({
       ...current,
-      skip: current.skip + PAGE_SIZE,
+      skip: current.skip + pageSize,
     }));
   }, [
     loading,
@@ -120,6 +138,7 @@ export function useArtworks(query: string) {
     artworks.length,
     total,
     search.query,
+    pageSize,
   ]);
 
   return {

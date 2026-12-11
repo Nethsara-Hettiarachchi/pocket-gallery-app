@@ -54,3 +54,26 @@ export const defaultSettings = {
   highContrast: false,
   dataSaver: false,
 } as const;
+
+export function getAppTheme(highContrast: boolean) {
+  if (highContrast) {
+    return {
+      ...theme,
+      colors: {
+        ...theme.colors,
+        background: "#FFFFFF",
+        surface: "#FFFFFF",
+        text: "#000000",
+        secondaryText: "#222222",
+        primary: "#000000",
+        accent: "#000000",
+        border: "#000000",
+        cardBackground: "#FFFFFF",
+        placeholder: "#444444",
+        imageBackground: "#EEEEEE",
+      },
+    };
+  }
+
+  return theme;
+}

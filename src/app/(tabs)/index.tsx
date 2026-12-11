@@ -1,7 +1,5 @@
 // src/app/(tabs)/index.tsx
 
-// src/app/index.tsx
-
 
 import { useState } from "react";
 import {
@@ -16,10 +14,16 @@ import {
 } from "react-native";
 
 import { router } from "expo-router";
-import { theme } from "../../constants/theme";
+import { getAppTheme, theme } from "../../constants/theme";
+import { useAppSettings } from "../../hooks/useAppSettings";
 import { useArtworks } from "../../hooks/useArtworks";
 
 export default function HomeScreen() {
+    const { settings } = useAppSettings();
+    const activeTheme = getAppTheme(settings.highContrast);
+    const isLarge = settings.textSize === "large";
+    const styles = createStyles(activeTheme, isLarge);
+
   const [searchText, setSearchText] = useState("cat");
   const [query, setQuery] = useState("cat");
 
@@ -44,14 +48,16 @@ export default function HomeScreen() {
       {/* Search section */}
       <View style={styles.searchContainer}>
         <TextInput
-          style={styles.input}
-          value={searchText}
-          onChangeText={setSearchText}
-          placeholder="Search artworks..."
-          placeholderTextColor={theme.colors.secondaryText}
-          onSubmitEditing={handleSearch}
-          returnKeyType="search"
-          accessibilityLabel="Search artworks"
+        style={styles.input}
+        value={searchText}
+        onChangeText={setSearchText}
+        placeholder="Search artworks..."
+        placeholderTextColor={activeTheme.colors.secondaryText}
+        onSubmitEditing={handleSearch}
+        returnKeyType="search"
+        accessibilityRole="search"
+        accessibilityLabel="Search artworks"
+        accessibilityHint="Enter an artwork name or keyword, then press Search."
         />
 
         <Pressable
@@ -66,21 +72,30 @@ export default function HomeScreen() {
 
       {/* Artwork count */}
       {!loading && !error && (
-        <Text style={styles.count}>
-          Showing {artworks.length} of {total} artworks
+        <Text
+            style={styles.count}
+            accessibilityRole="text"
+            accessibilityLiveRegion="polite"
+            >
+            Showing {artworks.length} of {total} artworks
         </Text>
       )}
 
       {/* Initial loading */}
       {loading && (
-        <View style={styles.center}>
-          <ActivityIndicator
+        <View
+            style={styles.center}
+            accessible={true}
+            accessibilityRole="progressbar"
+            accessibilityLabel="Loading artworks"
+        >
+            <ActivityIndicator
             size="large"
-            color={theme.colors.primary}
-          />
-          <Text style={styles.text}>Loading artworks...</Text>
+            color={activeTheme.colors.primary}
+            />
+            <Text style={styles.text}>Loading artworks...</Text>
         </View>
-      )}
+        )}
 
       {/* Error and retry */}
       {!loading && error && (
@@ -101,30 +116,34 @@ export default function HomeScreen() {
       {/* Artwork gallery */}
       {!loading && !error && (
         <FlatList
+         key={isLarge ? "large" : "default"}
           data={artworks}
           keyExtractor={(item) => item.id.toString()}
-          numColumns={2}
-          columnWrapperStyle={styles.row}
+          numColumns={isLarge ? 1 : 2}
+        columnWrapperStyle={isLarge ? undefined : styles.row}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
             <Pressable
-              style={styles.card}
-              onPress={() =>
-                router.push(`/artwork/${item.id}`)
-              }
-              accessibilityRole="button"
-              accessibilityLabel={`View details for ${item.title}`}
+            style={styles.card}
+            onPress={() => router.push(`/artwork/${item.id}`)}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.title}, by ${item.creator ?? "unknown artist"}`}
+            accessibilityHint="Double tap to open artwork details."
             >
               {item.imageUrl ? (
                 <Image
                   source={{ uri: item.imageUrl }}
-                  style={styles.image}
+                  style={isLarge ? styles.largeImage : styles.image}
                   resizeMode="contain"
-                  accessibilityLabel={item.title}
+                  accessible={false}
                 />
               ) : (
-                <View style={styles.imagePlaceholder}>
-                  <Text>No image available</Text>
+                <View
+                    style={[
+                        styles.imagePlaceholder,
+                        isLarge && styles.largeImage,
+                    ]}>
+                  <Text style={styles.text}>No image available</Text>
                 </View>
               )}
 
@@ -138,13 +157,28 @@ export default function HomeScreen() {
             </Pressable>
           )}
           ListEmptyComponent={
-            <Text style={styles.text}>No artworks found.</Text>
-          }
+            <Text
+                style={styles.text}
+                accessibilityRole="text"
+            >
+                No artworks found. Try another search term.
+            </Text>
+            }
           ListFooterComponent={
             hasMore ? (
-              <Pressable onPress={loadMore} style={styles.loadMoreButton}>
-                <Text>Load more</Text>
-              </Pressable>
+              <Pressable
+                onPress={loadMore}
+                style={styles.loadMoreButton}
+                disabled={loadingMore}
+                accessibilityRole="button"
+                accessibilityLabel={loadingMore ? "Loading more artworks" : "Load more artworks"}
+                accessibilityHint="Loads the next group of artworks."
+                accessibilityState={{ disabled: loadingMore, busy: loadingMore }}
+                >
+                <Text style={styles.loadMoreText}>
+                    {loadingMore ? "Loading..." : "Load more"}
+                </Text>
+                </Pressable>
             ) : undefined
           }
         />
@@ -153,126 +187,138 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-    padding: theme.spacing.medium,
-  },
+const createStyles = (
+  activeTheme: ReturnType<typeof getAppTheme>,
+  isLarge: boolean
+) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: activeTheme.colors.background,
+      padding: theme.spacing.medium,
+    },
 
-  heading: {
-    fontSize: theme.fontSizes.largeHeading,
-    fontWeight: theme.fontWeights.bold,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.medium,
-  },
+    heading: {
+      fontSize: theme.fontSizes.largeHeading,
+      fontWeight: theme.fontWeights.bold,
+      color: activeTheme.colors.text,
+      marginBottom: theme.spacing.medium,
+    },
 
-  searchContainer: {
-    flexDirection: "row",
-    gap: theme.spacing.small,
-    marginBottom: theme.spacing.medium,
-  },
+    searchContainer: {
+      flexDirection: "row",
+      gap: theme.spacing.small,
+      marginBottom: theme.spacing.medium,
+    },
 
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.medium,
-    padding: theme.spacing.small,
-    color: theme.colors.text,
-    fontSize: theme.fontSizes.normal,
-  },
+    input: {
+      flex: 1,
+      borderWidth: 1,
+      borderColor: activeTheme.colors.border,
+      borderRadius: theme.borderRadius.medium,
+      padding: theme.spacing.small,
+      color: activeTheme.colors.text,
+      fontSize: theme.fontSizes.normal,
+      backgroundColor: activeTheme.colors.surface,
+    },
 
-  searchButton: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: theme.borderRadius.medium,
-    padding: theme.spacing.medium,
-    justifyContent: "center",
-    alignItems: "center",
-  },
+    searchButton: {
+      backgroundColor: activeTheme.colors.primary,
+      borderRadius: theme.borderRadius.medium,
+      padding: theme.spacing.medium,
+      justifyContent: "center",
+      alignItems: "center",
+    },
 
-  buttonText: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
-  },
+    buttonText: {
+      color: "#FFFFFF",
+      fontWeight: "bold",
+    },
 
-  count: {
-    color: theme.colors.secondaryText,
-    fontSize: theme.fontSizes.small,
-    marginBottom: theme.spacing.small,
-  },
+    count: {
+      color: activeTheme.colors.secondaryText,
+      fontSize: theme.fontSizes.small,
+      marginBottom: theme.spacing.small,
+    },
 
-  list: {
-    paddingBottom: theme.spacing.large,
-  },
+    list: {
+      paddingBottom: theme.spacing.large,
+    },
 
-  row: {
-    justifyContent: "space-between",
-  },
+    row: {
+      justifyContent: "space-between",
+    },
 
-  card: {
-    flex: 1,
-    marginBottom: theme.spacing.medium,
-    marginHorizontal: theme.spacing.xs,
-    padding: theme.spacing.small,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.medium,
-    backgroundColor: theme.colors.cardBackground,
-  },
+    card: {
+      flex: 1,
+      marginBottom: theme.spacing.medium,
+      marginHorizontal: theme.spacing.xs,
+      padding: theme.spacing.small,
+      borderWidth: 1,
+      borderColor: activeTheme.colors.border,
+      borderRadius: theme.borderRadius.medium,
+      backgroundColor: activeTheme.colors.cardBackground,
+    },
 
-  image: {
+    image: {
     width: "100%",
     aspectRatio: 1,
-    backgroundColor: theme.colors.imageBackground,
-  },
+    backgroundColor: activeTheme.colors.imageBackground,
+    },
 
-  imagePlaceholder: {
+    largeImage: {
     width: "100%",
     aspectRatio: 1,
-    backgroundColor: theme.colors.imageBackground,
-    justifyContent: "center",
-    alignItems: "center",
-  },
+    backgroundColor: activeTheme.colors.imageBackground,
+    },
 
-  title: {
-    fontSize: theme.fontSizes.title,
+    imagePlaceholder: {
+      width: "100%",
+      aspectRatio: 1,
+      backgroundColor: activeTheme.colors.imageBackground,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+
+    title: {
+    fontSize: isLarge ? 26 : theme.fontSizes.title,
     fontWeight: theme.fontWeights.bold,
-    color: theme.colors.text,
+    color: activeTheme.colors.text,
     marginTop: theme.spacing.small,
-  },
+    },
 
-  artist: {
-    fontSize: theme.fontSizes.small,
-    color: theme.colors.secondaryText,
+    artist: {
+    fontSize: isLarge ? 20 : theme.fontSizes.small,
+    color: activeTheme.colors.secondaryText,
     marginTop: theme.spacing.xs,
-  },
+    },
 
-  text: {
-    fontSize: theme.fontSizes.normal,
-    color: theme.colors.text,
-  },
+    text: {
+      fontSize: theme.fontSizes.normal,
+      color: activeTheme.colors.text,
+    },
 
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: theme.colors.background,
-    gap: theme.spacing.medium,
-  },
+    center: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: activeTheme.colors.background,
+      gap: theme.spacing.medium,
+    },
 
-  loadMoreButton: {
-    borderWidth: 1,
-    borderColor: theme.colors.primary,
-    borderRadius: theme.borderRadius.medium,
-    padding: theme.spacing.medium,
-    alignItems: "center",
-    marginVertical: theme.spacing.medium,
-  },
+    loadMoreButton: {
+      borderWidth: 1,
+      borderColor: activeTheme.colors.primary,
+      borderRadius: theme.borderRadius.medium,
+      padding: theme.spacing.medium,
+      alignItems: "center",
+      marginVertical: theme.spacing.medium,
+    },
 
-  loadMoreText: {
-    color: theme.colors.primary,
-    fontSize: theme.fontSizes.normal,
-    fontWeight: "bold",
-  },
-});
+    loadMoreText: {
+      color: activeTheme.colors.primary,
+      fontSize: theme.fontSizes.normal,
+      fontWeight: "bold",
+    },
+  });
+

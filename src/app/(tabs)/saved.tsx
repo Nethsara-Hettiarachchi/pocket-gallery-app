@@ -1,5 +1,6 @@
 // src/app/(tabs)/saved.tsx
 
+
 import { useCallback } from "react";
 import {
     ActivityIndicator,
@@ -18,9 +19,10 @@ import { useSavedArtworks } from "../../hooks/useSavedArtworks";
 
 export default function SavedScreen() {
   const { settings } = useAppSettings();
-const activeTheme = getAppTheme(settings.highContrast);
-const isLarge = settings.textSize === "large";
-const styles = createStyles(activeTheme, isLarge);
+
+  const activeTheme = getAppTheme(settings.highContrast);
+  const isLarge = settings.textSize === "large";
+  const styles = createStyles(activeTheme, isLarge);
 
   const {
     artworks,
@@ -48,26 +50,27 @@ const styles = createStyles(activeTheme, isLarge);
         style={styles.count}
         accessibilityRole="text"
         accessibilityLiveRegion="polite"
-        >
+      >
         {artworks.length} saved artworks
-        </Text>
+      </Text>
 
       {loading ? (
         <View
-        style={styles.center}
-        accessible={true}
-        accessibilityRole="progressbar"
-        accessibilityLabel="Loading your saved artworks"
+          style={styles.center}
+          accessible={true}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Loading your saved artworks"
         >
-        <ActivityIndicator
+          <ActivityIndicator
             size="large"
             color={activeTheme.colors.primary}
-        />
-        <Text style={styles.text}>Loading your gallery...</Text>
+          />
+          <Text style={styles.text}>Loading your gallery...</Text>
         </View>
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.text}>{error}</Text>
+
           <Pressable
             style={styles.exploreButton}
             onPress={loadSavedArtworks}
@@ -82,9 +85,9 @@ const styles = createStyles(activeTheme, isLarge);
           <Text
             style={styles.emptyTitle}
             accessibilityRole="header"
-            >
+          >
             Your gallery is empty
-            </Text>
+          </Text>
 
           <Text style={styles.emptyText}>
             Explore artworks and save your favourites here.
@@ -102,67 +105,72 @@ const styles = createStyles(activeTheme, isLarge);
       ) : (
         <FlatList
           key={isLarge ? "large" : "default"}
-        data={artworks}
-        keyExtractor={(item) => item.id.toString()}
-        numColumns={isLarge ? 1 : 2}
-        columnWrapperStyle={isLarge ? undefined : styles.row}
-        contentContainerStyle={styles.list}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              <Pressable
-                onPress={() => router.push(`/artwork/${item.id}`)}
-                accessibilityRole="button"
-                accessibilityLabel={`${item.title}, by ${item.creator ?? "unknown artist"}`}
-                accessibilityHint="Double tap to open artwork details."
+          data={artworks}
+          keyExtractor={(item) => item.id.toString()}
+          numColumns={isLarge ? 1 : 2}
+          columnWrapperStyle={isLarge ? undefined : styles.row}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => {
+            console.log("SAVED IMAGE PATH:", item.localImageUri);
+
+            return (
+              <View style={styles.card}>
+                <Pressable
+                  onPress={() => router.push(`/artwork/${item.id}`)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.title}, by ${item.creator ?? "unknown artist"}`}
+                  accessibilityHint="Double tap to open artwork details."
                 >
-                {item.imageUrl ? (
-                  <Image
-                    source={{ uri: item.imageUrl }}
-                    style={isLarge ? styles.largeImage : styles.image}
-                    resizeMode="contain"
-                    accessible={false}
-                  />
-                ) : (
-                  <View
-                    style={[
+                  {item.localImageUri || item.imageUrl ? (
+                    <Image
+                        source={{ uri: item.localImageUri || item.imageUrl || "" }}
+                        style={isLarge ? styles.largeImage : styles.image}
+                        resizeMode="contain"
+                        accessible={false}
+                    />
+                  ) : (
+                    <View
+                      style={[
                         styles.imagePlaceholder,
                         isLarge && styles.largeImage,
-                    ]}>
-                    <Text style={styles.text}>
-                      No image available
+                      ]}
+                    >
+                      <Text style={styles.text}>
+                        No image available
+                      </Text>
+                    </View>
+                  )}
+
+                  <View style={styles.cardContent}>
+                    <Text
+                      style={styles.artworkTitle}
+                      numberOfLines={2}
+                    >
+                      {item.title}
+                    </Text>
+
+                    <Text style={styles.artist} numberOfLines={1}>
+                      {item.creator ?? "Artist unknown"}
                     </Text>
                   </View>
-                )}
+                </Pressable>
 
                 <View style={styles.cardContent}>
-                  <Text
-                    style={styles.artworkTitle}
-                    numberOfLines={2}
-                  >
-                    {item.title}
-                  </Text>
-
-                  <Text style={styles.artist} numberOfLines={1}>
-                    {item.creator ?? "Artist unknown"}
-                  </Text>
-                </View>
-              </Pressable>
-
-              <View style={styles.cardContent}>
-                <Pressable
+                  <Pressable
                     style={styles.removeButton}
                     onPress={() => removeArtwork(item.id)}
                     accessibilityRole="button"
                     accessibilityLabel={`Remove ${item.title} from My Gallery`}
                     accessibilityHint="Removes this artwork from your saved collection."
-                    >
-                  <Text style={styles.removeButtonText}>
-                    Remove
-                  </Text>
-                </Pressable>
+                  >
+                    <Text style={styles.removeButtonText}>
+                      Remove
+                    </Text>
+                  </Pressable>
+                </View>
               </View>
-            </View>
-          )}
+            );
+          }}
         />
       )}
     </View>
@@ -212,17 +220,15 @@ const createStyles = (
       overflow: "hidden",
     },
     image: {
-    width: "100%",
-    aspectRatio: 1,
-    backgroundColor: activeTheme.colors.imageBackground,
+      width: "100%",
+      aspectRatio: 1,
+      backgroundColor: activeTheme.colors.imageBackground,
     },
-
     largeImage: {
-    width: "100%",
-    aspectRatio: 1,
-    backgroundColor: activeTheme.colors.imageBackground,
+      width: "100%",
+      aspectRatio: 1,
+      backgroundColor: activeTheme.colors.imageBackground,
     },
-
     imagePlaceholder: {
       width: "100%",
       aspectRatio: 1,
@@ -233,19 +239,17 @@ const createStyles = (
     cardContent: {
       padding: theme.spacing.small,
     },
-
     artworkTitle: {
-    fontSize: isLarge ? 26 : theme.fontSizes.title,
-    fontWeight: theme.fontWeights.bold,
-    color: activeTheme.colors.text,
+      fontSize: isLarge ? 26 : theme.fontSizes.title,
+      fontWeight: theme.fontWeights.bold,
+      color: activeTheme.colors.text,
     },
-
     artist: {
-    fontSize: isLarge ? 20 : theme.fontSizes.small,
-    color: activeTheme.colors.secondaryText,
-    marginTop: theme.spacing.xs,
+      fontSize: isLarge ? 20 : theme.fontSizes.small,
+      color: activeTheme.colors.secondaryText,
+      marginTop: theme.spacing.xs,
     },
-        removeButton: {
+    removeButton: {
       marginTop: theme.spacing.small,
       padding: theme.spacing.small,
       borderRadius: theme.borderRadius.medium,
@@ -254,9 +258,9 @@ const createStyles = (
       alignItems: "center",
     },
     removeButtonText: {
-    color: activeTheme.colors.primary,
-    fontWeight: "bold",
-    fontSize: isLarge ? 18 : theme.fontSizes.normal,
+      color: activeTheme.colors.primary,
+      fontWeight: "bold",
+      fontSize: isLarge ? 18 : theme.fontSizes.normal,
     },
     center: {
       flex: 1,

@@ -30,7 +30,12 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Settings</Text>
+      <Text
+        style={styles.heading}
+        accessibilityRole="header"
+        >
+        Settings
+        </Text>
 
       <Text style={styles.subtitle}>
         Customize your Pocket Gallery experience.
@@ -56,7 +61,9 @@ export default function SettingsScreen() {
                 true: activeTheme.colors.primary,
             }}
             thumbColor="#FFFFFF"
+            accessibilityRole="switch"
             accessibilityLabel="High Contrast"
+            accessibilityHint="Turns high contrast colours on or off."
           />
         </View>
       </View>
@@ -82,7 +89,9 @@ export default function SettingsScreen() {
                 true: activeTheme.colors.primary,
             }}
             thumbColor="#FFFFFF"
+            accessibilityRole="switch"
             accessibilityLabel="Data Saver"
+            accessibilityHint="Reduces the number of artworks loaded per page."
 
           />
         </View>
@@ -99,15 +108,17 @@ export default function SettingsScreen() {
         <View style={styles.textSizeRow}>
           <Pressable
             style={[
-              styles.sizeButton,
-              settings.textSize === "default" && styles.selectedButton,
+                styles.sizeButton,
+                settings.textSize === "default" && styles.selectedButton,
             ]}
             onPress={() => updateSetting("textSize", "default")}
             accessibilityRole="button"
+            accessibilityLabel="Default text size"
+            accessibilityHint="Selects the standard gallery layout with two artworks per row."
             accessibilityState={{
-              selected: settings.textSize === "default",
+                selected: settings.textSize === "default",
             }}
-          >
+            >
             <Text
               style={[
                 styles.sizeButtonText,
@@ -121,15 +132,17 @@ export default function SettingsScreen() {
 
           <Pressable
             style={[
-              styles.sizeButton,
-              settings.textSize === "large" && styles.selectedButton,
+                styles.sizeButton,
+                settings.textSize === "large" && styles.selectedButton,
             ]}
             onPress={() => updateSetting("textSize", "large")}
             accessibilityRole="button"
+            accessibilityLabel="Large text size"
+            accessibilityHint="Selects the larger gallery layout with one artwork per row."
             accessibilityState={{
-              selected: settings.textSize === "large",
+                selected: settings.textSize === "large",
             }}
-          >
+            >
             <Text
               style={[
                 styles.sizeButtonText,

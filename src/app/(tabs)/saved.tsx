@@ -44,17 +44,26 @@ const styles = createStyles(activeTheme, isLarge);
         Your personal collection of favourite artworks.
       </Text>
 
-      <Text style={styles.count}>
+      <Text
+        style={styles.count}
+        accessibilityRole="text"
+        accessibilityLiveRegion="polite"
+        >
         {artworks.length} saved artworks
-      </Text>
+        </Text>
 
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator
+        <View
+        style={styles.center}
+        accessible={true}
+        accessibilityRole="progressbar"
+        accessibilityLabel="Loading your saved artworks"
+        >
+        <ActivityIndicator
             size="large"
             color={activeTheme.colors.primary}
-          />
-          <Text style={styles.text}>Loading your gallery...</Text>
+        />
+        <Text style={styles.text}>Loading your gallery...</Text>
         </View>
       ) : error ? (
         <View style={styles.center}>
@@ -70,9 +79,12 @@ const styles = createStyles(activeTheme, isLarge);
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyIcon}>♡</Text>
 
-          <Text style={styles.emptyTitle}>
+          <Text
+            style={styles.emptyTitle}
+            accessibilityRole="header"
+            >
             Your gallery is empty
-          </Text>
+            </Text>
 
           <Text style={styles.emptyText}>
             Explore artworks and save your favourites here.
@@ -100,14 +112,15 @@ const styles = createStyles(activeTheme, isLarge);
               <Pressable
                 onPress={() => router.push(`/artwork/${item.id}`)}
                 accessibilityRole="button"
-                accessibilityLabel={`View details for ${item.title}`}
-              >
+                accessibilityLabel={`${item.title}, by ${item.creator ?? "unknown artist"}`}
+                accessibilityHint="Double tap to open artwork details."
+                >
                 {item.imageUrl ? (
                   <Image
                     source={{ uri: item.imageUrl }}
                     style={isLarge ? styles.largeImage : styles.image}
                     resizeMode="contain"
-                    accessibilityLabel={item.title}
+                    accessible={false}
                   />
                 ) : (
                   <View
@@ -137,11 +150,12 @@ const styles = createStyles(activeTheme, isLarge);
 
               <View style={styles.cardContent}>
                 <Pressable
-                  style={styles.removeButton}
-                  onPress={() => removeArtwork(item.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Remove ${item.title}`}
-                >
+                    style={styles.removeButton}
+                    onPress={() => removeArtwork(item.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${item.title} from My Gallery`}
+                    accessibilityHint="Removes this artwork from your saved collection."
+                    >
                   <Text style={styles.removeButtonText}>
                     Remove
                   </Text>
@@ -225,7 +239,7 @@ const createStyles = (
     fontWeight: theme.fontWeights.bold,
     color: activeTheme.colors.text,
     },
-    
+
     artist: {
     fontSize: isLarge ? 20 : theme.fontSizes.small,
     color: activeTheme.colors.secondaryText,

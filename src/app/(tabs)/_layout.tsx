@@ -4,10 +4,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAppTheme } from "../../constants/theme";
 import { useAppSettings } from "../../hooks/useAppSettings";
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
   const { settings } = useAppSettings();
   const activeTheme = getAppTheme(settings.highContrast);
 
@@ -18,8 +20,8 @@ export default function TabLayout() {
         tabBarActiveTintColor: activeTheme.colors.primary,
         tabBarInactiveTintColor: activeTheme.colors.secondaryText,
         tabBarStyle: {
-          height: 65,
-          paddingBottom: 8,
+          height: 65 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 8,
           backgroundColor: activeTheme.colors.background,
           borderTopColor: activeTheme.colors.border,

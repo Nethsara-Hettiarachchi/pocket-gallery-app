@@ -10,6 +10,8 @@ import {
     View,
 } from "react-native";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { getAppTheme, theme } from "../../constants/theme";
 import { useAppSettings } from "../../hooks/useAppSettings";
 
@@ -29,7 +31,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={styles.container}>
+  <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Text
         style={styles.heading}
         accessibilityRole="header"
@@ -159,7 +161,7 @@ export default function SettingsScreen() {
       <Text style={styles.footer}>
         Pocket Gallery
       </Text>
-    </View>
+    </SafeAreaView>
   );
 }
 

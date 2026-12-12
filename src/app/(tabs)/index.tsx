@@ -13,6 +13,8 @@ import {
     View,
 } from "react-native";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { router } from "expo-router";
 import { getAppTheme, theme } from "../../constants/theme";
 import { useAppSettings } from "../../hooks/useAppSettings";
@@ -24,8 +26,24 @@ export default function HomeScreen() {
     const isLarge = settings.textSize === "large";
     const styles = createStyles(activeTheme, isLarge);
 
-  const [searchText, setSearchText] = useState("cat");
-  const [query, setQuery] = useState("cat");
+  const [searchText, setSearchText] = useState("");
+
+const [query, setQuery] = useState(() => {
+  const randomTopics = [
+    "portrait",
+    "landscape",
+    "flowers",
+    "animals",
+    "sculpture",
+    "abstract",
+    "nature",
+    "architecture",
+  ];
+
+  const randomIndex = Math.floor(Math.random() * randomTopics.length);
+
+  return randomTopics[randomIndex];
+});
 
   const {
     artworks,
@@ -42,7 +60,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Text style={styles.heading}>Pocket Gallery</Text>
 
       {/* Search section */}
@@ -183,7 +201,7 @@ export default function HomeScreen() {
           }
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 

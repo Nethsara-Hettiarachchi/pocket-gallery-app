@@ -12,6 +12,8 @@ import {
     View,
 } from "react-native";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { router, useFocusEffect } from "expo-router";
 import { getAppTheme, theme } from "../../constants/theme";
 import { useAppSettings } from "../../hooks/useAppSettings";
@@ -39,7 +41,7 @@ export default function SavedScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Text style={styles.heading}>My Gallery</Text>
 
       <Text style={styles.subtitle}>
@@ -173,7 +175,7 @@ export default function SavedScreen() {
           }}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 

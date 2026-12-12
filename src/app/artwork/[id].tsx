@@ -12,6 +12,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
   ArtworkDetails,
@@ -129,6 +130,7 @@ export default function ArtworkDetailsScreen() {
 
   if (error || !artwork) {
     return (
+       <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
       <View style={styles.center}>
         <Text style={styles.text}>
           {error ?? "Artwork not found."}
@@ -145,6 +147,7 @@ export default function ArtworkDetailsScreen() {
           </Text>
         </Pressable>
       </View>
+      </SafeAreaView>
     );
   }
 
@@ -175,6 +178,7 @@ export default function ArtworkDetailsScreen() {
     }));
 
   return (
+    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
@@ -303,6 +307,7 @@ export default function ArtworkDetailsScreen() {
         </View>
       )}
     </ScrollView>
+    </SafeAreaView>
   );
 }
 

@@ -88,4 +88,4 @@ Screens only render. Network calls live in `api/`, state and database calls in `
 
 Artwork data and images are provided by the Cleveland Museum of Art Open Access programme (CC0).
 
-## bY nethsara hettiarachchi - IT25SP - Savonia UAS
+## by nethsara hettiarachchi - IT25SP - Savonia UAS

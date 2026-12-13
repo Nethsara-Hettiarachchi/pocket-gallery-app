@@ -1,56 +1,91 @@
-# Welcome to your Expo app 👋
+# Pocket Gallery
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile app for browsing the Cleveland Museum of Art's open collection. You can search artworks, read about them, and save your favourites so they open offline.
 
-## Get started
+Built for the Graded UI Exercise with React Native, Expo and SQLite.
 
-1. Install dependencies
+- **Expo SDK:** 58 (expo ~58.1, React Native 0.88)
+- **Data source:** [Cleveland Museum of Art Open Access API](https://openaccess-api.clevelandart.org/) (CC0, no API key or account needed)
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- Search the museum collection and load more results with a button
+- Detail screen with the picture and facts about each artwork
+- Save and remove artworks in **My Gallery**; saved works keep their picture and facts offline
+- Settings: high contrast, data saver (smaller pages) and a large layout
+- Loading, empty and error states, with a Retry option
 
-   ```bash
-   npx expo start
-   ```
+## How to run
 
-In the output, you'll find options to open the app in a
+### 1. Requirements
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- [Node.js](https://nodejs.org/) (current LTS) and npm
+- The **Expo Go** app on your phone (it must support SDK 58; update it from the App Store or Google Play)
+- Your phone and computer on the same Wi-Fi network
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### 2. Install and start
 
 ```bash
-npm run reset-project
+git clone https://github.com/Nethsara-Hettiarachchi/pocket-gallery-app.git
+cd pocket-gallery-app
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### 3. Open on your phone
 
-### Other setup steps
+- **Android:** open Expo Go and scan the QR code shown in the terminal.
+- **iPhone:** open the Camera app, scan the QR code, and tap the link to open Expo Go.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+If the phone cannot connect (for example on a school network), run `npx expo start --tunnel` instead.
 
-## Learn more
+### Other ways to run
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx expo start --android   # Android emulator
+npx expo start --ios       # iOS simulator (macOS only)
+npx expo start --web       # browser
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The web version uses a small proxy (`api-server/`, hosted on Vercel) because browsers block direct calls to the museum API. The phone app calls the museum API directly, so you do not need to run the proxy.
 
-## Join the community
+## Using the app
 
-Join our community of developers creating universal apps.
+1. **Explore:** type a word, press Search, and press **Load more** for more results.
+2. Tap a card to open the **detail screen** and press **Save to My Gallery**.
+3. **My Gallery** shows your saved works. They also open without a network connection.
+4. **Settings** switches high contrast, data saver and the large layout. Your choices are kept after you restart the app.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Project structure
+
+```
+src/
+  api/        museum.ts: fetches artworks from the museum API
+  hooks/      useArtworks, useSavedArtworks, useAppSettings: state and data logic
+  db/         schema.ts, database.ts: SQLite tables with Drizzle
+  utils/      imageStorage.ts: saves picture files for offline use
+  constants/  theme.ts: colours, font sizes and spacing
+  app/        screens (Expo Router): Explore, My Gallery, Settings, detail
+design/       wireframes
+api-server/   web-only proxy for the museum API
+```
+
+Screens only render. Network calls live in `api/`, state and database calls in `hooks/`, and storage in `db/`.
+
+## Data and storage
+
+- Search results are fetched fresh from the museum API and are not stored.
+- Saved artworks and settings are stored in a local SQLite database on the device. Pictures of saved works are downloaded to the device so they work offline.
+
+## Troubleshooting
+
+- **QR code does not connect:** use `npx expo start --tunnel`.
+- **"Incompatible SDK version" in Expo Go:** update Expo Go to the latest version.
+- **Stale code or odd errors:** run `npx expo start --clear`.
+- **Pictures do not show on the web version:** the proxy may be unavailable; use the phone app.
+
+## Credits
+
+Artwork data and images are provided by the Cleveland Museum of Art Open Access programme (CC0).
+
+## bY nethsara hettiarachchi - IT25SP - Savonia UAS

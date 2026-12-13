@@ -1,6 +1,5 @@
 // src/app/(tabs)/index.tsx
 
-
 import { useState } from "react";
 import {
     ActivityIndicator,

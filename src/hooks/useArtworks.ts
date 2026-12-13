@@ -27,6 +27,7 @@ export function useArtworks(query: string) {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   const [search, setSearch] = useState({
     query: "",
@@ -115,7 +116,13 @@ export function useArtworks(query: string) {
     loadArtworks();
 
     return () => controller.abort();
-  }, [search, pageSize]);
+  }, [search, pageSize,retryCount]);
+
+  // Retry the current artwork request
+const retry = useCallback(() => {
+  setError(null);
+  setRetryCount((current) => current + 1);
+}, []);
 
   // Load next page
   const loadMore = useCallback(() => {
@@ -148,6 +155,7 @@ export function useArtworks(query: string) {
     loadingMore,
     error,
     loadMore,
+    retry,
     hasMore: artworks.length < total,
   };
 }

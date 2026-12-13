@@ -46,12 +46,13 @@ const [query, setQuery] = useState(() => {
 });
 
   const {
-    artworks,
+     artworks,
     total,
     loading,
     loadingMore,
     error,
     loadMore,
+    retry,
     hasMore,
   } = useArtworks(query);
 
@@ -122,12 +123,12 @@ const [query, setQuery] = useState(() => {
 
           <Pressable
             style={styles.searchButton}
-            onPress={handleSearch}
+            onPress={retry}
             accessibilityRole="button"
             accessibilityLabel="Retry artwork search"
-          >
+            >
             <Text style={styles.buttonText}>Retry</Text>
-          </Pressable>
+            </Pressable>
         </View>
       )}
 
